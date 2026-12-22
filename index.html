@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Card</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#071c16;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+header{
+ padding:20px;
+ font-size:25px;
+ font-weight:bold;
+ color:#ffd66b;
+ letter-spacing:2px;
+}
+.ad{
+ margin:10px auto 20px;
+ max-width:900px;
+ min-height:65px;
+ border:1px dashed #9b8955;
+ border-radius:9px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#c7b987;
+ font-size:12px;
+ background:#10251e;
+}
+.hero{
+ padding:35px 15px 50px;
+ background:linear-gradient(180deg,#123b2b,#071c16);
+}
+.hero h1{
+ color:#ffd66b;
+ font-size:38px;
+ line-height:1.2;
+}
+.hero p{color:#e6e6d7;line-height:1.7}
+.scene{
+ font-size:75px;
+ padding:25px 0;
+ animation:bounce 3s infinite ease-in-out;
+}
+@keyframes bounce{
+ 50%{transform:translateY(-10px)}
+}
+button{
+ border:0;
+ padding:15px 25px;
+ border-radius:30px;
+ background:#c92732;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:10px;
+}
+button:hover{background:#e43b45}
+button:disabled{opacity:.5}
+.panel{
+ max-width:500px;
+ margin:25px auto;
+ padding:25px 18px;
+ background:#102b20;
+ border:1px solid #a8893d;
+ border-radius:18px;
+}
+input,textarea,select{
+ width:100%;
+ padding:14px;
+ border-radius:9px;
+ border:1px solid #b49a56;
+ background:#f8f4e9;
+ color:#222;
+ font-size:16px;
+ margin:9px 0;
+}
+textarea{min-height:90px;resize:vertical}
+.small{font-size:13px;color:#c8d5c8}
+.hidden{display:none!important}
+#result{
+ margin:20px auto;
+ padding:20px;
+ max-width:500px;
+ background:#183b2a;
+ border-radius:15px;
+ overflow-wrap:anywhere;
+}
+#result a{color:#ffdf82}
+footer{padding:25px;color:#9ba99e;font-size:12px}
+
+/* CHRISTMAS CARD */
+.card-page{
+ min-height:100vh;
+ padding:25px 15px;
+ background:radial-gradient(circle,#245b3b,#061c13 75%);
+ position:relative;
+ overflow:hidden;
+}
+.card{
+ max-width:520px;
+ min-height:570px;
+ margin:15px auto;
+ padding:30px 20px;
+ border:3px solid #e8c46c;
+ border-radius:20px;
+ background:linear-gradient(145deg,#174c31,#09251b);
+ box-shadow:0 0 35px #d5a84155;
+ position:relative;
+ overflow:hidden;
+}
+.card h1{
+ color:#ffdc76;
+ font-size:38px;
+ text-shadow:0 3px 8px #000;
+}
+.card .recipient{
+ font-size:27px;
+ color:#fff0bd;
+ font-weight:bold;
+ margin:15px 0;
+}
+.card .message{
+ font-size:18px;
+ line-height:1.8;
+ white-space:pre-wrap;
+}
+.card-art{
+ font-size:75px;
+ margin:22px 0;
+ animation:bounce 3s infinite;
+}
+.snow{
+ position:fixed;
+ top:-20px;
+ color:white;
+ pointer-events:none;
+ z-index:5;
+ animation:fall linear infinite;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg)}
+}
+#openScreen{
+ min-height:80vh;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+}
+#cardContent{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- HOME PAGE -->
+<div id="homePage">
+
+<header>🎄 CHRISTMAS CARD 🎄</header>
+
+<div class="ad">
+ Advertisement
+ <!-- Google AdSense code can be added here -->
+</div>
+
+<section class="hero">
+ <div class="scene">🎅 🦌 🎄 ☃️</div>
+
+ <h1>Make Christmas Magical!</h1>
+
+ <p>
+ Create a beautiful personalized Christmas greeting card.<br>
+ Share happiness with your loved ones!
+ </p>
+
+ <button onclick="showCreator()">
+ 🎁 CREATE YOUR CARD
+ </button>
+</section>
+
+<div class="ad">
+ Advertisement
+ <!-- Second AdSense placement -->
+</div>
+
+<div style="padding:20px">
+ <h2 style="color:#ffd66b">✨ Share The Christmas Magic ✨</h2>
+ <p class="small">Create • Customize • Share</p>
+</div>
+
+</div>
+
+
+<!-- CREATE CARD PAGE -->
+<div id="creatorPage" class="hidden">
+
+<header>🎄 CREATE YOUR CARD 🎄</header>
+
+<div class="ad">
+ Advertisement
+ <!-- Creator page AdSense placement -->
+</div>
+
+<div class="panel">
+
+<h2 style="color:#ffd66b">🎁 Christmas Card Creator</h2>
+
+<p class="small">Create your own special Christmas wish!</p>
+
+<input id="sender" maxlength="60"
+ placeholder="Your name (optional)">
+
+<input id="recipient" maxlength="60"
+ placeholder="Who is this card for?">
+
+<textarea id="message"
+ maxlength="500"
+ placeholder="Write your Christmas wish..."></textarea>
+
+<select id="design">
+ <option value="cartoon">3D Cartoon Christmas</option>
+ <option value="santa">Santa Christmas</option>
+ <option value="snow">Snowy Christmas</option>
+</select>
+
+<button id="generateBtn" onclick="generateCard()">
+ 🎄 GENERATE LINK
+</button>
+
+<p class="small" id="status"></p>
+
+<div id="result" class="hidden">
+ <h3 style="color:#ffdc76">🎉 Your Card Is Ready!</h3>
+ <p>Share this link with your loved one.</p>
+ <a id="shareLink" href="#"></a>
+ <br>
+ <button onclick="copyLink()">📋 COPY LINK</button>
+ <button onclick="shareWhatsApp()">📲 WHATSAPP</button>
+</div>
+
+<button onclick="goHome()" style="background:#555">
+ ← HOME
+</button>
+
+</div>
+
+</div>
+
+
+<!-- SHARED CARD PAGE: NO ADS -->
+<div id="sharedPage" class="hidden card-page">
+
+<div id="openScreen">
+ <div style="font-size:100px">🎁</div>
+ <h2 style="color:#ffdc76">A Christmas Surprise!</h2>
+ <p>Someone has sent you a special wish.</p>
+ <button onclick="openCard()">🎁 TAP TO OPEN</button>
+</div>
+
+<div id="cardContent">
+ <div class="card">
+
+ <div style="font-size:35px">⭐ ✨ ⭐</div>
+
+ <div class="card-art" id="cardArt">🎅 🦌 🎄</div>
+
+ <h1>MERRY CHRISTMAS!</h1>
+
+ <div class="recipient" id="cardRecipient"></div>
+
+ <p class="message" id="cardMessage"></p>
+
+ <div style="font-size:45px;margin-top:25px">
+ 🎁 🎄 🎁
+ </div>
+
+ <p style="color:#ffdc76">
+ With Love ❤️
+ </p>
+
+ <div id="senderText"></div>
+
+ </div>
+
+ <p style="color:#ffdf82">
+ ✨ Wishing You A Magical Christmas! ✨
+ </p>
+</div>
+
+</div>
+
+<footer id="footer">
+ © 2026 CHRISTMAS CARD
+</footer>
+
+
+<script>
+// SUPABASE CONNECTION
+
+const SUPABASE_URL =
+"https://rqoarkcnklgqiyseouiv.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_xAnINZIED3DjOkGbh_MHng_OMLl5pCk";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+
+// PAGE CONTROL
+
+function hidePages(){
+ document.getElementById("homePage").classList.add("hidden");
+ document.getElementById("creatorPage").classList.add("hidden");
+ document.getElementById("sharedPage").classList.add("hidden");
+ document.getElementById("footer").classList.add("hidden");
+}
+
+function showCreator(){
+ hidePages();
+ document.getElementById("creatorPage").classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function goHome(){
+ hidePages();
+ document.getElementById("homePage").classList.remove("hidden");
+ document.getElementById("footer").classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+
+// GENERATE CARD
+
+async function generateCard(){
+
+ const sender = document.getElementById("sender").value.trim();
+ const recipient = document.getElementById("recipient").value.trim();
+ const message = document.getElementById("message").value.trim();
+ const design = document.getElementById("design").value;
+
+ const status = document.getElementById("status");
+ const btn = document.getElementById("generateBtn");
+
+ if(!recipient){
+  alert("Please enter the recipient's name!");
+  return;
+ }
+
+ btn.disabled = true;
+ status.textContent = "Creating your Christmas card...";
+
+ try{
+
+  const {data,error} = await db
+   .from("christmas_cards")
+   .insert([{
+    recipient_name:recipient,
+    sender_name:sender,
+    wish_message:message,
+    design:design
+   }])
+   .select("id")
+   .single();
+
+  if(error) throw error;
+
+  const link = window.location.origin +
+   window.location.pathname +
+   "?card=" + encodeURIComponent(data.id);
+
+  document.getElementById("shareLink").href = link;
+  document.getElementById("shareLink").textContent = link;
+
+  document.getElementById("result").classList.remove("hidden");
+  status.textContent = "Your card has been created successfully! 🎉";
+
+ }catch(error){
+
+  console.error(error);
+  status.textContent = "Error: " + error.message;
+
+ }finally{
+  btn.disabled = false;
+ }
+
+}
+
+
+// COPY LINK
+
+function copyLink(){
+ const link = document.getElementById("shareLink").href;
+
+ navigator.clipboard.writeText(link)
+ .then(()=>alert("Link copied successfully!"))
+ .catch(()=>alert("Please copy the link manually."));
+}
+
+
+// WHATSAPP SHARE
+
+function shareWhatsApp(){
+ const link = document.getElementById("shareLink").href;
+
+ const text = "🎄 I have created a special Christmas surprise for you! Open here: " + link;
+
+ window.open(
+  "https://wa.me/?text=" + encodeURIComponent(text),
+  "_blank"
+ );
+}
+
+
+// OPEN SHARED CARD
+
+async function loadCard(){
+
+ const params = new URLSearchParams(window.location.search);
+ const cardId = params.get("card");
+
+ if(!cardId) return;
+
+ hidePages();
+ document.getElementById("sharedPage").classList.remove("hidden");
+
+ try{
+
+  const {data,error} = await db
+   .from("christmas_cards")
+   .select("id,recipient_name,sender_name,wish_message,design")
+   .eq("id",cardId)
+   .single();
+
+  if(error) throw error;
+
+  window.currentCard = data;
+
+ }catch(error){
+
+  console.error(error);
+  document.getElementById("openScreen").innerHTML =
+   "<h2>Card not found!</h2><p>Please check your link.</p>";
+
+ }
+
+}
+
+
+// OPEN ANIMATION
+
+function openCard(){
+
+ const data = window.currentCard;
+
+ if(!data){
+  alert("Christmas card could not be loaded.");
+  return;
+ }
+
+ document.getElementById("openScreen").style.display = "none";
+ document.getElementById("cardContent").style.display = "block";
+
+ document.getElementById("cardRecipient").textContent =
+  "Dear " + data.recipient_name + ",";
+
+ document.getElementById("cardMessage").textContent =
+  data.wish_message ||
+  "May your Christmas be filled with happiness, love and beautiful memories!";
+
+ document.getElementById("senderText").textContent =
+  data.sender_name ? "From: " + data.sender_name : "";
+
+ let art = "🎅 🦌 🎄";
+
+ if(data.design === "santa") art = "🎅 🎁 ⭐";
+ if(data.design === "snow") art = "☃️ ❄️ 🎄";
+
+ document.getElementById("cardArt").textContent = art;
+
+ startSnow();
+ startFireworks();
+ playChristmasMusic();
+}
+
+
+// SNOW ANIMATION
+
+function startSnow(){
+
+ for(let i=0;i<35;i++){
+
+  const snow = document.createElement("div");
+
+  snow.className = "snow";
+  snow.textContent = Math.random() > .5 ? "❄" : "❅";
+
+  snow.style.left = Math.random()*100+"vw";
+  snow.style.fontSize = (10+Math.random()*18)+"px";
+  snow.style.animationDuration = (4+Math.random()*7)+"s";
+  snow.style.animationDelay = Math.random()*5+"s";
+
+  document.body.appendChild(snow);
+
+  setTimeout(()=>snow.remove(),12000);
+ }
+
+}
+
+
+// FIREWORKS
+
+function startFireworks(){
+
+ const symbols = ["✨","🎆","⭐","🎇"];
+
+ for(let i=0;i<30;i++){
+
+  const item = document.createElement("div");
+
+  item.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  item.style.position = "fixed";
+  item.style.left = Math.random()*100+"vw";
+  item.style.top = Math.random()*75+"vh";
+  item.style.fontSize = "25px";
+  item.style.pointerEvents = "none";
+  item.style.zIndex = "10";
+
+  document.body.appendChild(item);
+
+  item.animate([
+   {transform:"scale(.2)",opacity:0},
+   {transform:"scale(1.8)",opacity:1},
+   {transform:"scale(.1)",opacity:0}
+  ],{duration:1800});
+
+  setTimeout(()=>item.remove(),1900);
+ }
+
+}
+
+
+// ORIGINAL CHRISTMAS BELL MUSIC
+// Plays only after the visitor taps the card.
+
+function playChristmasMusic(){
+
+ try{
+
+  const AudioContext =
+   window.AudioContext || window.webkitAudioContext;
+
+  const audio = new AudioContext();
+
+  const notes = [
+   523.25,659.25,783.99,659.25,
+   587.33,698.46,880,698.46,
+   783.99,880,987.77,880
+  ];
+
+  notes.forEach((freq,i)=>{
+
+   const osc = audio.createOscillator();
+   const gain = audio.createGain();
+
+   osc.type = "sine";
+   osc.frequency.value = freq;
+
+   gain.gain.setValueAtTime(.0001,audio.currentTime+i*.35);
+   gain.gain.exponentialRampToValueAtTime(.12,audio.currentTime+i*.35+.03);
+   gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+i*.35+.3);
+
+   osc.connect(gain);
+   gain.connect(audio.destination);
+
+   osc.start(audio.currentTime+i*.35);
+   osc.stop(audio.currentTime+i*.35+.32);
+
+  });
+
+ }catch(e){
+  console.log("Audio unavailable",e);
+ }
+
+}
+
+
+// START WEBSITE
+
+loadCard();
+
+</script>
+</body>
+</html>
